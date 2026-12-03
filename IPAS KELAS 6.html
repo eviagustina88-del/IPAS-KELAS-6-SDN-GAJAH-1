@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SAS IPAS Kelas VI - SD Negeri Gajah 1 Ngoro</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon Ramah Anak -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                        },
+                        secondary: {
+                            50: '#f0fdf4',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi scrollbar & mencegah pull-to-refresh yang mengganggu saat ujian */
+        body {
+            overscroll-behavior-y: contain;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animasi halus */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col select-none">
+
+    <!-- ===================================================================== -->
+    <!-- KONFIGURASI GOOGLE APPS SCRIPT (SUDAH TERHUBUNG KE SPREADSHEET GURU)   -->
+    <!-- ===================================================================== -->
+    <script>
+        // URL Web App Google Apps Script Bapak/Ibu Guru
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxO76zoocY2aFqRj-1DVMrM_qqh9LW2RvXLPeG7UMUyJvNvHk3AwNmotwT4Mb6vjsUu7Q/exec"; 
+        
+        // PIN default untuk membuka Panel Panduan & Kode Apps Script Guru (Klik judul sekolah 5x)
+        const TEACHER_PIN = "1234";
+    </script>
+
+    <!-- HEADER APLIKASI (SELALU TAMPIL) -->
+    <header class="bg-gradient-to-r from-blue-800 via-blue-700 to-indigo-800 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3" id="secretTeacherTrigger" title="SD Negeri Gajah 1 Ngoro">
+                <!-- Logo Tut Wuri / Sekolah SVG -->
+                <div class="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/25 shrink-0">
+                    <i class="fa-solid fa-graduation-cap text-yellow-300 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-wider text-blue-200 font-semibold leading-tight">Dinas Pendidikan Kab. Jombang</p>
+                    <h1 class="font-display font-bold text-sm sm:text-base leading-tight">SD NEGERI GAJAH 1 NGORO</h1>
+                </div>
+            </div>
+
+            <!-- Timer & Tombol Daftar Soal (Hanya tampil saat ujian berlangsung) -->
+            <div id="examHeaderControls" class="hidden flex items-center space-x-2">
+                <div class="bg-blue-950/60 border border-blue-400/30 px-3 py-1.5 rounded-xl flex items-center space-x-1.5">
+                    <i class="fa-regular fa-clock text-yellow-300 text-xs"></i>
+                    <span id="timerDisplay" class="font-mono font-bold text-sm tracking-wide text-white">90:00</span>
+                </div>
+                <button onclick="toggleNavDrawer()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition p-2 rounded-xl border border-white/20" aria-label="Daftar Nomor Soal">
+                    <i class="fa-solid fa-grip text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-5 flex flex-col">
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 1: IDENTITAS SISWA & PETUNJUK UJIAN               -->
+        <!-- ========================================================= -->
+        <section id="loginScreen" class="animate-fade-in space-y-5 my-auto">
+            <!-- Kartu Kop Naskah Ujian -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-blue-50 border-b border-blue-100 px-5 py-4 text-center">
+                    <span class="inline-block px-3 py-1 bg-blue-600 text-white text-[11px] font-bold uppercase tracking-wider rounded-full mb-2">
+                        Sumatif Akhir Semester Ganjil 2026 / 2027
+                    </span>
+                    <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">
+                        Ilmu Pengetahuan Alam dan Sosial (IPAS)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">Pemerintah Kabupaten Jombang • Kecamatan Ngoro</p>
+                </div>
+
+                <!-- Info Detail Ujian -->
+                <div class="grid grid-cols-3 divide-x divide-slate-100 bg-white py-3 text-center text-xs">
+                    <div>
+                        <p class="text-slate-400 font-medium">Kelas</p>
+                        <p class="font-bold text-slate-800 mt-0.5">VI (Enam)</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 font-medium">Jumlah Soal</p>
+                        <p class="font-bold text-slate-800 mt-0.5">30 Butir</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 font-medium">Waktu</p>
+                        <p class="font-bold text-slate-800 mt-0.5">90 Menit</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Input Identitas Siswa -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                <div class="flex items-center space-x-2 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                        <i class="fa-solid fa-user-pen"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-800">Data Peserta Ujian</h3>
+                        <p class="text-xs text-slate-500">Isi identitasmu dengan lengkap sebelum memulai</p>
+                    </div>
+                </div>
+
+                <form id="studentForm" onsubmit="startExam(event)" class="space-y-4">
+                    <div>
+                        <label for="studentName" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Nama Lengkap Siswa <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="studentName" required placeholder="Contoh: Ahmad Budi Santoso"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="studentNumber" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                                Nomor Absen <span class="text-red-500">*</span>
+                            </label>
+                            <input type="number" id="studentNumber" required min="1" max="60" placeholder="Contoh: 12"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                        </div>
+                        <div>
+                            <label for="studentClass" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                                Kelas <span class="text-red-500">*</span>
+                            </label>
+                            <select id="studentClass" required
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-bold text-slate-800 transition">
+                                <option value="VI (Enam)">Kelas VI (Enam)</option>
+                                <option value="VI-A">Kelas VI-A</option>
+                                <option value="VI-B">Kelas VI-B</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Petunjuk Singkat -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 space-y-1.5">
+                        <p class="font-bold flex items-center">
+                            <i class="fa-solid fa-circle-info text-amber-600 mr-1.5"></i> Petunjuk Pengerjaan:
+                        </p>
+                        <ul class="list-disc pl-5 space-y-1 text-amber-800">
+                            <li>Terdiri dari <strong>15 Pilihan Ganda</strong>, <strong>10 Isian Singkat</strong>, dan <strong>5 Uraian</strong>.</li>
+                            <li>Jawabanmu tersimpan otomatis di HP selama mengerjakan.</li>
+                            <li>Periksa kembali semua nomor sebelum menekan tombol <strong>Kumpulkan Jawaban</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-display font-bold text-base py-3.5 px-6 rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center justify-center space-x-2">
+                        <span>Mulai Mengerjakan</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 2: RUANG UJIAN CBT (MOBILE-FIRST)                 -->
+        <!-- ========================================================= -->
+        <section id="examScreen" class="hidden flex-1 flex flex-col space-y-4 pb-20">
+            <!-- Baris Identitas Ringkas & Progress Bar -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between text-xs mb-2">
+                    <div class="truncate pr-2">
+                        <span class="font-bold text-slate-800" id="displayStudentName">-</span>
+                        <span class="text-slate-400 mx-1">•</span>
+                        <span class="text-slate-600 font-medium" id="displayStudentMeta">-</span>
+                    </div>
+                    <span class="font-bold text-blue-600 shrink-0" id="progressText">0/30 Terjawab</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div id="progressBar" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Kartu Soal Aktif -->
+            <div id="questionCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex-1 flex flex-col justify-between animate-fade-in">
+                <div>
+                    <!-- Header Jenis & Nomor Soal -->
+                    <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                        <span id="questionSectionBadge" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
+                            I. Pilihan Ganda
+                        </span>
+                        <span class="text-xs font-bold text-slate-400">
+                            Soal No. <strong id="currentNumberBadge" class="text-slate-800 text-sm">1</strong> dari 30
+                        </span>
+                    </div>
+
+                    <!-- Teks Pertanyaan -->
+                    <div id="questionText" class="text-slate-800 text-base leading-relaxed font-medium mb-5 select-text">
+                        <!-- Teks soal dirender via JS -->
+                    </div>
+
+                    <!-- Area Input Jawaban (Dinamis sesuai PG / Isian / Uraian) -->
+                    <div id="answerInputArea" class="space-y-3">
+                        <!-- Opsi / Input dirender via JS -->
+                    </div>
+                </div>
+
+                <!-- Tombol Ragu-ragu / Tandai Soal -->
+                <div class="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <button type="button" id="flagButton" onclick="toggleFlagQuestion()"
+                        class="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition">
+                        <i class="fa-solid fa-flag"></i>
+                        <span id="flagButtonText">Tandai Ragu-ragu</span>
+                    </button>
+
+                    <span id="savedIndicator" class="text-[11px] text-emerald-600 font-semibold opacity-0 transition-opacity">
+                        <i class="fa-solid fa-check-circle mr-1"></i>Tersimpan
+                    </span>
+                </div>
+            </div>
+
+            <!-- Navigasi Bawah Fixed untuk HP -->
+            <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-3 z-20 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+                <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+                    <button type="button" id="prevBtn" onclick="prevQuestion()"
+                        class="flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <button type="button" id="nextBtn" onclick="nextQuestion()"
+                        class="flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 transition flex items-center justify-center space-x-2">
+                        <span>Selanjutnya</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+
+                    <button type="button" id="finishBtn" onclick="openSubmitConfirmModal()"
+                        class="hidden flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Kumpulkan</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 3: KONFIRMASI SELESAI & PEMBAHASAN ISIAN/URAIAN   -->
+        <!-- (TANPA MENAMPILKAN SKOR / NILAI / BENAR-SALAH SISWA)      -->
+        <!-- ========================================================= -->
+        <section id="resultScreen" class="hidden animate-fade-in space-y-5 pb-10">
+            <!-- Banner Sukses Pengiriman -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center space-y-3">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h2 class="font-display font-extrabold text-xl text-slate-900">
+                    Ujian Berhasil Dikumpulkan!
+                </h2>
+                <p class="text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
+                    Terima kasih telah mengerjakan <strong>Sumatif Akhir Semester (SAS) IPAS</strong> dengan jujur dan sungguh-sungguh. Hasil pekerjaanmu telah dikirim ke Bapak/Ibu Guru.
+                </p>
+
+                <!-- Status Pengiriman ke Google Sheets Guru -->
+                <div id="sheetSyncStatus" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>Mengirim lembar jawaban ke spreadsheet guru...</span>
+                </div>
+
+                <!-- Identitas Siswa -->
+                <div class="bg-slate-50 rounded-xl p-4 text-left text-xs space-y-2 border border-slate-200/80 mt-2">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Nama Peserta:</span>
+                        <span class="font-bold text-slate-800" id="resName">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Nomor Absen / Kelas:</span>
+                        <span class="font-bold text-slate-800" id="resMeta">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Waktu Selesai:</span>
+                        <span class="font-bold text-slate-800" id="resTime">-</span>
+                    </div>
+                </div>
+
+                <!-- Tombol Cadangan Unduh CSV (Tanpa Nilai) -->
+                <div class="pt-2">
+                    <button type="button" onclick="downloadStudentCSVBackup()"
+                        class="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Unduh Bukti Rekap Jawaban (.csv)</span>
+                    </button>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Simpan file ini jika diminta oleh guru sebagai cadangan.</p>
+                </div>
+            </div>
+
+            <!-- BAGIAN KHUSUS: REKAP & KUNCI PEMBAHASAN ISIAN SINGKAT + URAIAN -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-indigo-600 text-white px-5 py-4">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-book-open-reader text-yellow-300 text-lg"></i>
+                        <h3 class="font-display font-bold text-base">Pembahasan Mandiri: Isian & Uraian</h3>
+                    </div>
+                    <p class="text-xs text-indigo-100 mt-1">
+                        Pelajari jawaban yang diharapkan di bawah ini untuk menambah pemahamanmu pada materi IPAS.
+                    </p>
+                </div>
+
+                <div id="studyGuideContainer" class="divide-y divide-slate-200 p-4 space-y-4">
+                    <!-- Dirender otomatis oleh JS untuk Nomor 16 - 30 -->
+                </div>
+            </div>
+
+            <!-- Rekap Jawaban Pilihan Ganda Siswa (Hanya menampilkan huruf & teks yang dipilih siswa, TANPA kunci/skor) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-100 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="font-display font-bold text-sm text-slate-800">Rekap Pilihan Ganda Kamu (No. 1 - 15)</h3>
+                    <span class="text-[11px] text-slate-500 font-medium">Terkirim ke Guru</span>
+                </div>
+                <div id="pgRecapContainer" class="p-4 grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                    <!-- Dirender via JS -->
+                </div>
+            </div>
+
+            <div class="text-center pt-2">
+                <button type="button" onclick="resetExamForNextStudent()"
+                    class="text-xs font-bold text-slate-500 hover:text-blue-600 underline py-2">
+                    Selesai & Keluar dari Halaman Ujian
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- DRAWER NAVIGASI NOMOR SOAL (POPUP GRID 1 - 30)            -->
+    <!-- ========================================================= -->
+    <div id="navDrawerModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] flex flex-col animate-fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-display font-bold text-base text-slate-900">Navigasi Nomor Soal</h3>
+                    <p class="text-xs text-slate-500">Ketuk nomor untuk berpindah soal</p>
+                </div>
+                <button onclick="toggleNavDrawer()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Legenda Warna -->
+            <div class="flex flex-wrap gap-3 text-[11px] font-semibold py-3 border-b border-slate-100">
+                <span class="flex items-center"><span class="w-3 h-3 rounded bg-blue-600 mr-1.5"></span>Aktif</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded bg-emerald-500 mr-1.5"></span>Sudah Dijawab</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded bg-amber-400 mr-1.5"></span>Ragu-ragu</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded bg-slate-200 mr-1.5"></span>Belum Dijawab</span>
+            </div>
+
+            <!-- Grid Nomor Soal -->
+            <div class="overflow-y-auto py-4 space-y-4">
+                <div>
+                    <p class="text-xs font-bold text-slate-500 mb-2">I. Pilihan Ganda (1 - 15)</p>
+                    <div id="gridPG" class="grid grid-cols-5 gap-2"></div>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-500 mb-2">II. Isian Singkat (16 - 25)</p>
+                    <div id="gridIsian" class="grid grid-cols-5 gap-2"></div>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-500 mb-2">III. Uraian HOTS (26 - 30)</p>
+                    <div id="gridUraian" class="grid grid-cols-5 gap-2"></div>
+                </div>
+            </div>
+
+            <button onclick="openSubmitConfirmModalFromDrawer()"
+                class="w-full mt-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md">
+                Selesai & Kumpulkan Semua Jawaban
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL KONFIRMASI PENGUMPULAN (PENGGANTI CONFIRM())        -->
+    <!-- ========================================================= -->
+    <div id="submitConfirmModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl animate-fade-in">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="text-center space-y-1.5">
+                <h3 class="font-display font-bold text-lg text-slate-900">Kumpulkan Jawaban?</h3>
+                <p id="submitSummaryText" class="text-xs text-slate-600 leading-relaxed">
+                    Pastikan semua soal sudah kamu periksa dengan teliti. Setelah dikumpulkan, jawaban tidak dapat diubah lagi.
+                </p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button type="button" onclick="closeSubmitConfirmModal()"
+                    class="py-2.5 px-4 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700">
+                    Periksa Lagi
+                </button>
+                <button type="button" onclick="submitExam(false)"
+                    class="py-2.5 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-md">
+                    Ya, Kumpulkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL PESAN UMUM (PENGGANTI ALERT())                      -->
+    <!-- ========================================================= -->
+    <div id="customAlertModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl text-center animate-fade-in">
+            <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <h3 id="alertTitle" class="font-display font-bold text-base text-slate-900">Informasi</h3>
+            <p id="alertMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+            <button type="button" onclick="closeCustomAlert()"
+                class="w-full py-2.5 rounded-xl font-bold text-xs bg-blue-600 text-white">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL RAHASIA KHUSUS GURU (PANDUAN GOOGLE SHEETS)         -->
+    <!-- ========================================================= -->
+    <div id="teacherGuideModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-chalkboard-user text-yellow-400"></i>
+                    <h3 class="font-display font-bold text-sm sm:text-base">Panel Guru: Integrasi Google Sheets</h3>
+                </div>
+                <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700 leading-relaxed">
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-blue-900">
+                    <p class="font-bold mb-1">Status Koneksi Saat Ini:</p>
+                    <p id="scriptUrlStatusText" class="font-mono text-[11px] break-all"></p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-bold text-sm text-slate-900">Langkah Menghubungkan ke Google Sheets Bapak/Ibu:</h4>
+                    <ol class="list-decimal pl-5 space-y-1.5">
+                        <li>Buka <strong>Google Drive</strong> Anda, buat file <strong>Google Spreadsheet</strong> baru (beri nama misal: <em>Nilai SAS IPAS Kelas 6</em>).</li>
+                        <li>Di menu atas Spreadsheet, klik <strong>Ekstensi (Extensions)</strong> &rarr; <strong>Apps Script</strong>.</li>
+                        <li>Hapus semua kode bawaan, lalu <strong>Salin & Tempel</strong> kode script di bawah ini.</li>
+                        <li>Klik tombol <strong>Terapkan (Deploy)</strong> &rarr; <strong>Deployment baru (New deployment)</strong>.</li>
+                        <li>Pilih jenis: <strong>Aplikasi Web (Web app)</strong>. Setel <em>Yang memiliki akses (Who has access)</em> menjadi <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong>.</li>
+                        <li>Salin <strong>URL Aplikasi Web</strong> yang muncul, lalu tempelkan ke dalam file HTML ini pada bagian variabel <code class="bg-slate-100 px-1 py-0.5 rounded font-bold">const GOOGLE_SCRIPT_URL = "URL_ANDA";</code>.</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-bold text-slate-900">Kode Google Apps Script (Siap Pakai):</span>
+                        <button type="button" onclick="copyAppsScriptCode()"
+                            class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] flex items-center space-x-1">
+                            <i class="fa-regular fa-copy"></i>
+                            <span id="copyBtnText">Salin Kode</span>
+                        </button>
+                    </div>
+                    <textarea id="appsScriptCodeBox" readonly rows="10"
+                        class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 p-3 rounded-xl border border-slate-700 focus:outline-none select-all">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  
+  // Buat header otomatis jika baris pertama masih kosong
+  if (sheet.getLastRow() === 0) {
+    var headers = [
+      "Waktu Kirim", "Nama Siswa", "No Absen", "Kelas",
+      "Skor PG (Max 30)", "Skor Isian (Max 30)", "Skor Uraian (Max 40)", "NILAI AKHIR (Max 100)"
+    ];
+    for (var i = 1; i <= 30; i++) {
+      headers.push("No " + i + " (Jawaban | Skor)");
+    }
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#dbeafe");
+  }
+  
+  var row = [
+    data.timestamp,
+    data.nama,
+    data.absen,
+    data.kelas,
+    data.skorPG,
+    data.skorIsian,
+    data.skorUraian,
+    data.nilaiTotal
+  ];
+  
+  // Masukkan rincian jawaban & skor per nomor (1-30)
+  for (var i = 0; i < data.rincian.length; i++) {
+    var item = data.rincian[i];
+    row.push(item.jawaban + " [" + item.status + "]");
+  }
+  
+  sheet.appendRow(row);
+  return ContentService.createTextOutput(JSON.stringify({status: "success"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIKA APLIKASI, BANK SOAL LENGKAP & MESIN KOREKSI OTOMATIS           -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. BANK DATA 30 SOAL LENGKAP SESUAI DOKUMEN SAS IPAS KELAS VI
+        const QUESTIONS = [
+            // --- BAGIAN I: PILIHAN GANDA (1 - 15) ---
+            {
+                no: 1,
+                type: 'PG',
+                text: 'Saat istirahat, Dita sering membeli gorengan, jarang makan buah, dan kurang minum. Ia kemudian sulit buang air besar. Kesimpulan dan saran yang paling tepat adalah ....',
+                options: {
+                    A: 'Lambungnya sudah bekerja dengan maksimal; tidak perlu mengubah kebiasaan',
+                    B: 'Kurang serat dan cairan dapat menyebabkan sembelit; perbanyak buah, sayur, dan air',
+                    C: 'Usus halus tidak mengolah makanan dengan benar; maka perlu minum minuman bersoda',
+                    D: 'Semua makanan berminyak pasti menyebabkan diare dan perut mules'
+                },
+                key: 'B'
+            },
+            {
+                no: 2,
+                type: 'PG',
+                text: 'Rafi mengunyah roti cukup lama hingga terasa agak manis. Perubahan tersebut terutama terjadi karena ....',
+                options: {
+                    A: 'air liur mulai membantu memecah karbohidrat',
+                    B: 'usus besar menyerap sari makanan',
+                    C: 'lambung menghasilkan empedu',
+                    D: 'paru-paru mengubah pati menjadi gula'
+                },
+                key: 'A'
+            },
+            {
+                no: 3,
+                type: 'PG',
+                text: 'Seorang pasien mengalami gangguan penyerapan sebagian besar zat gizi, meskipun makanan sudah dicerna di lambung. Organ yang paling mungkin mengalami gangguan adalah ...',
+                options: {
+                    A: 'kerongkongan',
+                    B: 'usus halus',
+                    C: 'anus',
+                    D: 'rongga hidung'
+                },
+                key: 'B'
+            },
+            {
+                no: 4,
+                type: 'PG',
+                text: 'Dua siswa mengalami sakit perut. Siswa A mengalami diare setelah mengonsumsi makanan yang kurang bersih, sedangkan siswa B mengalami sembelit karena jarang makan serat. Pasangan tindakan pencegahan yang tepat adalah ....',
+                options: {
+                    A: 'Siswa A mencuci tangan dan menjaga kebersihan makanan; Siswa B menambah konsumsi serat dan air putih',
+                    B: 'Siswa A mengurangi waktu tidur; Siswa B menghindari konsumsi buah dan sayur',
+                    C: 'Siswa A perlu minum obat sakit kepala; Siswa B hanya mengonsumsi makanan cepat saji',
+                    D: 'Siswa A menghindari olahraga; Siswa B cukup mengonsumsi makanan berlemak'
+                },
+                key: 'A'
+            },
+            {
+                no: 5,
+                type: 'PG',
+                text: 'Makanan bergerak dari kerongkongan menuju lambung meskipun seseorang tidak sedang berdiri tegak. Hal ini menunjukkan bahwa ....',
+                options: {
+                    A: 'makanan hanya bergerak karena adanya gaya gravitasi',
+                    B: 'gerak peristaltik mendorong makanan melalui kerongkongan',
+                    C: 'gerak mekanik kerongkongan yang menarik makanan ke lambung',
+                    D: 'usus besar bertgas mengisap makanan dari mulut'
+                },
+                key: 'B'
+            },
+            {
+                no: 6,
+                type: 'PG',
+                text: 'Setelah berlari, napas Beni menjadi lebih cepat. Penjelasan ilmiah terbaik adalah ....',
+                options: {
+                    A: 'tubuh membutuhkan lebih banyak oksigen',
+                    B: 'paru-paru berhenti melakukan pertukaran gas',
+                    C: 'darah tidak lagi mengalir ke otot',
+                    D: 'tubuh tidak memerlukan energi saat berlari'
+                },
+                key: 'A'
+            },
+            {
+                no: 7,
+                type: 'PG',
+                text: 'Seorang anak bernapas melalui hidung ketika berada di jalan berdebu. Fungsi hidung yang paling relevan dalam kondisi tersebut adalah ....',
+                options: {
+                    A: 'menyerap seluruh sari makanan',
+                    B: 'melembapkan udara yang masuk',
+                    C: 'memompa darah ke seluruh tubuh',
+                    D: 'mengubah karbon dioksida menjadi oksigen'
+                },
+                key: 'B'
+            },
+            {
+                no: 8,
+                type: 'PG',
+                text: 'Di rumah, anggota keluarga sering membakar sampah di dekat jendela. Seorang anak mulai batuk dan sesak. Tindakan terbaik untuk pencegahan agar tidak terkena asap adalah ....',
+                options: {
+                    A: 'menutup hidung saja dan tetap membakar sampah',
+                    B: 'menghentikan pembakaran dekat rumah dan mencari dokter bila sesak berlanjut',
+                    C: 'berolahraga di tengah asap agar paru-paru terbiasa',
+                    D: 'menggunakan pewangi ruangan untuk menghilangkan semua bahaya asap'
+                },
+                key: 'B'
+            },
+            {
+                no: 9,
+                type: 'PG',
+                text: 'Salsa memiliki asma dan menyadari sesaknya sering muncul ketika terpapar debu. Kesimpulan yang paling tepat adalah ....',
+                options: {
+                    A: 'semua gangguan pernapasan disebabkan makanan pedas',
+                    B: 'debu dapat menjadi pemicu asma sehingga paparan perlu dikurangi',
+                    C: 'asma merupakan penyakit pada usus besar',
+                    D: 'penderita asma harus menghindari semua aktivitas fisik selamanya'
+                },
+                key: 'B'
+            },
+            {
+                no: 10,
+                type: 'PG',
+                text: 'Dua kelompok meneliti frekuensi napas. Kelompok I menghitung napas setelah duduk tenang, kelompok II setelah berlari. Agar perbandingan lebih adil, mereka sebaiknya ....',
+                options: {
+                    A: 'kedua kelompok menghitung napas dengan durasi yang sama',
+                    B: 'kelompok I menghitung selama satu menit dan kelompok II selama sepuluh detik',
+                    C: 'kedua kelompok hanya mencatat hasil yang sesuai dugaan',
+                    D: 'meminta kelompok II berlari lebih lama tanpa mencatat waktunya'
+                },
+                key: 'A'
+            },
+            {
+                no: 11,
+                type: 'PG',
+                text: 'Pangeran Diponegoro memimpin perlawanan terhadap Belanda di Jawa. Tujuan perjuangannya secara umum adalah ....',
+                options: {
+                    A: 'mempertahankan kepentingan rakyat',
+                    B: 'menguasai seluruh negara Asia',
+                    C: 'menghapus semua adat istiadat Jawa',
+                    D: 'mencari keuntungan dari monopoli dagang Belanda'
+                },
+                key: 'A'
+            },
+            {
+                no: 12,
+                type: 'PG',
+                text: 'Pattimura memimpin perlawanan terhadap Belanda. Nilai yang dapat disimpulkan dari perjuangan tersebut adalah ....',
+                options: {
+                    A: 'membutuhkan keberanian dan kerja sama',
+                    B: 'perbedaan daerah membuat persatuan tidak mungkin',
+                    C: 'perjuangan hanya boleh dilakukan oleh satu orang',
+                    D: 'kepentingan pribadi harus selalu didahulukan'
+                },
+                key: 'A'
+            },
+            {
+                no: 13,
+                type: 'PG',
+                text: 'Cut Nyak Dien dikenal sebagai tokoh perjuangan dari Aceh. Pernyataan yang menunjukkan pemahaman tentang tokoh dan perjuangannya adalah ....',
+                options: {
+                    A: 'ia berjuang bersama rakyat Aceh melawan kolonial Belanda',
+                    B: 'ia memimpin perlawanan di Maluku pada 1817',
+                    C: 'ia dikenal terutama sebagai penemu sistem pernapasan',
+                    D: 'ia berjuang untuk menguasai perdagangan rempah demi kepentingan pribadi'
+                },
+                key: 'A'
+            },
+            {
+                no: 14,
+                type: 'PG',
+                text: 'Setelah mempelajari pahlawan daerah, sebuah kelas mengadakan pameran tradisi, bahasa, dan kisah perjuangan dari berbagai wilayah. Dampak sosial budaya yang paling mungkin muncul adalah ....',
+                options: {
+                    A: 'siswa makin menghargai keragaman walau berbeda budaya',
+                    B: 'siswa menganggap hanya satu budaya yang layak dihargai',
+                    C: 'siswa tidak perlu mempelajari sejarah daerah lain',
+                    D: 'perbedaan budaya pasti menimbulkan pertengkaran'
+                },
+                key: 'A'
+            },
+            {
+                no: 15,
+                type: 'PG',
+                text: 'Sekolah ingin meneladani semangat pahlawan daerah dalam menyelesaikan masalah sampah. Program yang paling mencerminkan inspirasi meneladani semangat pahlawan daerah adalah ....',
+                options: {
+                    A: 'menyalahkan satu kelas tanpa mencari bukti dan memberi tugas yang berat',
+                    B: 'membuat aksi bersama, membagi tugas adil, dan konsisten mengevaluasi hasilnya',
+                    C: 'menunggu petugas kebersihan menyelesaikan semuanya',
+                    D: 'membuat poster tanpa melakukan tindakan nyata'
+                },
+                key: 'B'
+            },
+
+            // --- BAGIAN II: ISIAN SINGKAT (16 - 25) ---
+            {
+                no: 16,
+                type: 'ISIAN',
+                text: 'Zat di dalam air liur kita membantu mencerna makanan yang mengandung ....',
+                keywords: ['karbohidrat', 'amilum', 'pati'],
+                expectedAnswer: 'Karbohidrat / amilum (pati).'
+            },
+            {
+                no: 17,
+                type: 'ISIAN',
+                text: 'Bagian saluran pencernaan yang paling banyak menyerap sari-sari makanan adalah ....',
+                keywords: ['usus halus'],
+                partialKeywords: ['usus'],
+                expectedAnswer: 'Usus halus.'
+            },
+            {
+                no: 18,
+                type: 'ISIAN',
+                text: 'Seorang anak mengalami diare. Selain menjaga kebersihan makanan, hal penting untuk mencegah kekurangan cairan adalah minum ....',
+                keywords: ['air bersih', 'oralit', 'air putih', 'air matang'],
+                partialKeywords: ['air', 'cairan'],
+                expectedAnswer: 'Air bersih; larutan oralit dapat digunakan sesuai petunjuk dan arahan orang dewasa/tenaga kesehatan.'
+            },
+            {
+                no: 19,
+                type: 'ISIAN',
+                text: 'Tempat pertukaran oksigen dan karbon dioksida di paru-paru disebut ....',
+                keywords: ['alveolus', 'alveoli'],
+                expectedAnswer: 'Alveolus.'
+            },
+            {
+                no: 20,
+                type: 'ISIAN',
+                text: 'Saat beraktivitas berat, frekuensi napas meningkat karena kebutuhan tubuh terhadap .... bertambah.',
+                keywords: ['oksigen', 'o2'],
+                expectedAnswer: 'Oksigen.'
+            },
+            {
+                no: 21,
+                type: 'ISIAN',
+                text: 'Satu faktor lingkungan yang dapat memperburuk kesehatan sistem pernapasan yaitu....',
+                keywords: ['asap', 'debu', 'polusi', 'alergen', 'rokok', 'pembakaran', 'kabut'],
+                expectedAnswer: 'Contoh: asap rokok, debu, polusi udara, asap pembakaran, atau alergen.'
+            },
+            {
+                no: 22,
+                type: 'ISIAN',
+                text: 'Pattimura memimpin perlawanan terhadap Belanda di daerah ....',
+                keywords: ['maluku', 'ambon', 'saparua'],
+                expectedAnswer: 'Maluku.'
+            },
+            {
+                no: 23,
+                type: 'ISIAN',
+                text: 'Pahlawan perempuan dari Aceh yang dikenal gigih melawan kolonial Belanda adalah ...',
+                keywords: ['cut nyak dien', 'tjoet nyak dhien', 'cut nyak din'],
+                partialKeywords: ['cut nyak'],
+                expectedAnswer: 'Cut Nyak Dien.'
+            },
+            {
+                no: 24,
+                type: 'ISIAN',
+                text: 'Salah satu dampak perjuangan pahlawan bagi kehidupan sosial budaya adalah tumbuhnya rasa .... terhadap bangsa dan keragaman daerah.',
+                keywords: ['cinta tanah air', 'persatuan', 'kesatuan', 'penghargaan', 'menghargai', 'toleransi', 'nasionalisme', 'kebersamaan', 'keragaman'],
+                partialKeywords: ['cinta', 'bangga', 'hormat'],
+                expectedAnswer: 'Cinta tanah air / persatuan / penghargaan terhadap keragaman.'
+            },
+            {
+                no: 25,
+                type: 'ISIAN',
+                text: 'Satu tindakan nyata di sekolah yang mencerminkan semangat rela berkorban atau kerja sama seperti yang ditunjukkan pahlawan yaitu....',
+                keywords: ['membantu', 'kerja bakti', 'adil', 'kebersihan', 'gotong royong', 'musyawarah', 'piket', 'menolong', 'bersama'],
+                expectedAnswer: 'Contoh: membantu teman, kerja bakti, membagi tugas dengan adil, atau menggalang aksi kebersihan bersama.'
+            },
+
+            // --- BAGIAN III: URAIAN HOTS (26 - 30) ---
+            {
+                no: 26,
+                type: 'URAIAN',
+                text: 'Rani memiliki kebiasaan mengonsumsi makanan cepat saji serta jarang makan sayur dan buah. Ia juga kurang minum air putih karena terlalu asyik bermain. Akibatnya, Rani mengalami kesulitan buang air besar (sembelit). Rani berpendapat bahwa sembelit hanya disebabkan oleh kurang minum air putih, sehingga ia merasa cukup menambah minum air putih saja tanpa perlu mengubah pola makan. Apakah pendapat tersebut tepat? Berikan alasannya!',
+                rubricGroups: [
+                    ['tidak tepat', 'kurang tepat', 'salah', 'tidak benar', 'belum tepat'],
+                    ['serat', 'sayur', 'buah'],
+                    ['air', 'cairan', 'minum'],
+                    ['usus besar', 'tinja', 'feses', 'pencernaan'],
+                    ['pola makan', 'olahraga', 'aktivitas fisik', 'kebiasaan', 'cepat saji']
+                ],
+                expectedAnswer: 'Pendapat Rani kurang tepat karena sembelit tidak hanya disebabkan oleh kurang minum air putih.\n• Serat: Membantu menambah massa tinja dan mendukung kelancaran pergerakan usus.\n• Air: Membantu menjaga kecukupan cairan tubuh dan membuat tinja tidak terlalu keras.\n• Usus besar: Menyerap air dari sisa makanan dan membantu membentuk tinja sebelum dikeluarkan melalui rektum dan anus.\nSelain ketiga faktor tersebut, aktivitas fisik dan kebiasaan buang air besar juga dapat memengaruhi kelancaran pencernaan. Oleh karena itu, Rani perlu memperbaiki beberapa kebiasaan sekaligus, bukan hanya menambah minum air putih.'
+            },
+            {
+                no: 27,
+                type: 'URAIAN',
+                text: 'Bayangkan sekolahmu berada di tepi jalan yang berdebu dan beberapa siswa sering batuk saat olahraga. Rancanglah tiga langkah pencegahan yang dapat dilakukan untuk mengurangi risiko gangguan pernapasan di sekolahmu!',
+                rubricGroups: [
+                    ['memindahkan', 'pindah', 'jauh', 'lapangan', 'dalam ruangan', 'indoor', 'masker'],
+                    ['menanam', 'tanaman', 'pohon', 'kebersihan', 'menyiram', 'debu', 'bersih'],
+                    ['memeriksa', 'cek', 'udara', 'melaporkan', 'lapor', 'guru', 'dokter', 'kesehatan', 'istirahat']
+                ],
+                expectedAnswer: '• Memindahkan kegiatan olahraga ke lapangan yang lebih jauh dari jalan raya atau ke tempat dengan kualitas udara yang lebih baik.\n• Menanam tanaman yang sesuai dan menjaga kebersihan lingkungan sekolah dengan cara yang tidak menerbangkan debu.\n• Membiasakan siswa memeriksa kondisi udara sebelum berolahraga serta melaporkan batuk atau sesak yang berulang kepada guru.'
+            },
+            {
+                no: 28,
+                type: 'URAIAN',
+                text: 'Tuliskan secara runtut urutan jalannya udara pernapasan pada manusia saat menghirup napas (inspirasi), mulai dari organ luar hingga tempat terjadinya pertukaran gas di dalam paru-paru!',
+                rubricGroups: [
+                    ['hidung', 'rongga hidung'],
+                    ['faring'],
+                    ['laring'],
+                    ['trakea', 'tenggorokan'],
+                    ['bronkus'],
+                    ['bronkiolus'],
+                    ['alveolus', 'alveoli']
+                ],
+                expectedAnswer: 'Urutan jalannya udara adalah:\nHidung → Faring → Laring → Trakea → Bronkus → Bronkiolus → Alveolus.'
+            },
+            {
+                no: 29,
+                type: 'URAIAN',
+                text: 'Pilihlah dua pahlawan daerah yang kamu pelajari (misalnya Pangeran Diponegoro, Pattimura, Cut Nyak Dien, atau Sultan Hasanuddin), kemudian jelaskan satu persamaan tujuan perjuangannya dan satu perbedaan bentuk perjuangannya!',
+                rubricGroups: [
+                    ['diponegoro', 'pattimura', 'cut nyak dien', 'hasanuddin', 'tuanku imam bonjol', 'antasari'],
+                    ['persamaan', 'sama', 'melawan belanda', 'penjajah', 'membela rakyat', 'mempertahankan', 'kemerdekaan'],
+                    ['perbedaan', 'berbeda', 'sedangkan', 'jawa', 'maluku', 'aceh', 'makassar', 'tahun', 'gerilya', 'perang']
+                ],
+                expectedAnswer: 'Persamaan: Keduanya berjuang melawan penjajahan Belanda untuk membela rakyat dan mempertahankan daerahnya.\nPerbedaan: Pangeran Diponegoro memimpin Perang Jawa pada tahun 1825–1830 (perang terbuka/gerilya di Pulau Jawa), sedangkan Pattimura memimpin perlawanan rakyat Maluku pada tahun 1817 (merebut Benteng Duurstede di Saparua).\n(Jawaban dapat bervariasi sesuai dua tokoh pahlawan daerah yang dipilih siswa).'
+            },
+            {
+                no: 30,
+                type: 'URAIAN',
+                text: 'Di kelasmu terdapat perbedaan pendapat saat menentukan kegiatan untuk memperingati hari pahlawan daerah. Sikap pahlawan apa yang dapat kamu terapkan dalam menyelesaikan masalah tersebut?',
+                rubricGroups: [
+                    ['musyawarah', 'diskusi', 'mufakat'],
+                    ['persatuan', 'kesatuan', 'bersatu', 'kerja sama'],
+                    ['menghargai', 'toleransi', 'menghormati', 'pendapat'],
+                    ['adil', 'kepentingan bersama', 'rela berkorban', 'cinta tanah air']
+                ],
+                expectedAnswer: 'Sikap pahlawan yang diterapkan: Bermusyawarah, menjaga persatuan, cinta tanah air, rela berkorban, menghargai pendapat orang lain, bersikap adil, dan mengutamakan kepentingan bersama.'
+            }
+        ];
+
+        // 2. STATE APLIKASI
+        let state = {
+            student: { name: '', number: '', className: '' },
+            currentIndex: 0,
+            answers: {},      // { 1: 'B', 16: 'karbohidrat', ... }
+            flagged: {},      // { 3: true, ... }
+            timeRemaining: 90 * 60, // 90 menit dalam detik
+            timerInterval: null,
+            isSubmitted: false,
+            lastEvaluation: null
+        };
+
+        // 3. INISIALISASI
+        window.addEventListener('DOMContentLoaded', () => {
+            renderNavGrids();
+            setupSecretTeacherTrigger();
+        });
+
+        // 4. MULAI UJIAN
+        function startExam(e) {
+            e.preventDefault();
+            const name = document.getElementById('studentName').value.trim();
+            const number = document.getElementById('studentNumber').value.trim();
+            const className = document.getElementById('studentClass').value;
+
+            if (!name || !number) {
+                showCustomAlert('Data Belum Lengkap', 'Silakan isi Nama Lengkap dan Nomor Absen terlebih dahulu.');
+                return;
+            }
+
+            state.student = { name, number, className };
+            state.currentIndex = 0;
+            state.answers = {};
+            state.flagged = {};
+            state.timeRemaining = 90 * 60;
+            state.isSubmitted = false;
+
+            // Update Header & Tampilan
+            document.getElementById('displayStudentName').textContent = name;
+            document.getElementById('displayStudentMeta').textContent = `Absen ${number} • ${className}`;
+
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('examScreen').classList.remove('hidden');
+            document.getElementById('examHeaderControls').classList.remove('hidden');
+
+            renderQuestion(0);
+            updateProgress();
+            startTimer();
+        }
+
+        // 5. TIMER 90 MENIT
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            updateTimerDisplay();
+            state.timerInterval = setInterval(() => {
+                state.timeRemaining--;
+                updateTimerDisplay();
+
+                if (state.timeRemaining <= 0) {
+                    clearInterval(state.timerInterval);
+                    submitExam(true); // Auto-submit saat waktu habis
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.timeRemaining / 60);
+            const secs = state.timeRemaining % 60;
+            const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const el = document.getElementById('timerDisplay');
+            el.textContent = display;
+
+            if (state.timeRemaining <= 300) {
+                el.classList.add('text-red-400', 'animate-pulse');
+            }
+        }
+
+        // 6. RENDER SOAL AKTIF
+        function renderQuestion(index) {
+            state.currentIndex = index;
+            const q = QUESTIONS[index];
+
+            const sectionBadge = document.getElementById('questionSectionBadge');
+            if (q.type === 'PG') {
+                sectionBadge.textContent = 'I. Pilihan Ganda';
+                sectionBadge.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100';
+            } else if (q.type === 'ISIAN') {
+                sectionBadge.textContent = 'II. Isian Singkat';
+                sectionBadge.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-700 border border-purple-100';
+            } else {
+                sectionBadge.textContent = 'III. Uraian HOTS';
+                sectionBadge.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
+            }
+
+            document.getElementById('currentNumberBadge').textContent = q.no;
+            document.getElementById('questionText').textContent = `${q.no}. ${q.text}`;
+
+            const area = document.getElementById('answerInputArea');
+            area.innerHTML = '';
+            const currentAns = state.answers[q.no] || '';
+
+            if (q.type === 'PG') {
+                ['A', 'B', 'C', 'D'].forEach(optKey => {
+                    const isSelected = currentAns === optKey;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.onclick = () => selectPGOption(q.no, optKey);
+                    btn.className = `w-full text-left p-3.5 rounded-xl border-2 transition-all flex items-start space-x-3 active:scale-[0.99] ${
+                        isSelected 
+                        ? 'border-blue-600 bg-blue-50/80 shadow-xs' 
+                        : 'border-slate-200 hover:border-blue-300 bg-white'
+                    }`;
+
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-lg font-display font-bold text-sm flex items-center justify-center shrink-0 transition ${
+                            isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
+                        }">${optKey}</span>
+                        <span class="text-sm sm:text-base pt-1 leading-snug ${isSelected ? 'font-semibold text-blue-950' : 'text-slate-700'}">
+                            ${q.options[optKey]}
+                        </span>
+                    `;
+                    area.appendChild(btn);
+                });
+            } else if (q.type === 'ISIAN') {
+                area.innerHTML = `
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">
+                            Ketik Jawaban Singkatmu:
+                        </label>
+                        <input type="text" id="isianInput" value="${escapeHtml(currentAns)}"
+                            oninput="saveTextAnswer(${q.no}, this.value)"
+                            placeholder="Tulis jawaban singkat di sini..."
+                            autocomplete="off"
+                            class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none text-base font-medium text-slate-900 transition">
+                        <p class="text-[11px] text-slate-400">Tulislah kata atau istilah yang paling tepat sesuai pertanyaan.</p>
+                    </div>
+                `;
+            } else if (q.type === 'URAIAN') {
+                area.innerHTML = `
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">
+                            Ketik Penjelasan & Alasan Lengkapmu:
+                        </label>
+                        <textarea id="uraianInput" rows="5"
+                            oninput="saveTextAnswer(${q.no}, this.value)"
+                            placeholder="Tuliskan jawaban uraian beserta alasannya secara jelas di sini..."
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm sm:text-base leading-relaxed text-slate-900 transition">${escapeHtml(currentAns)}</textarea>
+                        <p class="text-[11px] text-slate-400">Jawablah dengan kalimat yang runtut dan alasan yang jelas.</p>
+                    </div>
+                `;
+            }
+
+            updateFlagButtonUI();
+
+            document.getElementById('prevBtn').disabled = index === 0;
+            if (index === QUESTIONS.length - 1) {
+                document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('finishBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('nextBtn').classList.remove('hidden');
+                document.getElementById('finishBtn').classList.add('hidden');
+            }
+
+            updateNavGrids();
+        }
+
+        // 7. SIMPAN JAWABAN SISWA
+        function selectPGOption(no, optionKey) {
+            state.answers[no] = optionKey;
+            renderQuestion(state.currentIndex);
+            updateProgress();
+            flashSavedIndicator();
+        }
+
+        function saveTextAnswer(no, val) {
+            if (val.trim() === '') {
+                delete state.answers[no];
+            } else {
+                state.answers[no] = val;
+            }
+            updateProgress();
+            updateNavGrids();
+            flashSavedIndicator();
+        }
+
+        function flashSavedIndicator() {
+            const ind = document.getElementById('savedIndicator');
+            ind.classList.remove('opacity-0');
+            clearTimeout(ind._timeout);
+            ind._timeout = setTimeout(() => ind.classList.add('opacity-0'), 1200);
+        }
+
+        function toggleFlagQuestion() {
+            const qNo = QUESTIONS[state.currentIndex].no;
+            if (state.flagged[qNo]) {
+                delete state.flagged[qNo];
+            } else {
+                state.flagged[qNo] = true;
+            }
+            updateFlagButtonUI();
+            updateNavGrids();
+        }
+
+        function updateFlagButtonUI() {
+            const qNo = QUESTIONS[state.currentIndex].no;
+            const isFlagged = !!state.flagged[qNo];
+            const btn = document.getElementById('flagButton');
+            const txt = document.getElementById('flagButtonText');
+
+            if (isFlagged) {
+                btn.className = 'inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-400 bg-amber-100 text-amber-900 transition';
+                txt.textContent = 'Ditandai Ragu-ragu';
+            } else {
+                btn.className = 'inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition';
+                txt.textContent = 'Tandai Ragu-ragu';
+            }
+        }
+
+        function prevQuestion() {
+            if (state.currentIndex > 0) {
+                renderQuestion(state.currentIndex - 1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentIndex < QUESTIONS.length - 1) {
+                renderQuestion(state.currentIndex + 1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // 8. PROGRESS & DRAWER NAVIGASI
+        function updateProgress() {
+            const answeredCount = Object.keys(state.answers).filter(k => state.answers[k].trim() !== '').length;
+            const pct = Math.round((answeredCount / QUESTIONS.length) * 100);
+            document.getElementById('progressText').textContent = `${answeredCount}/30 Terjawab`;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        function toggleNavDrawer() {
+            const modal = document.getElementById('navDrawerModal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                updateNavGrids();
+            }
+        }
+
+        function renderNavGrids() {
+            updateNavGrids();
+        }
+
+        function updateNavGrids() {
+            const gPG = document.getElementById('gridPG');
+            const gIsian = document.getElementById('gridIsian');
+            const gUraian = document.getElementById('gridUraian');
+            if (!gPG) return;
+
+            gPG.innerHTML = '';
+            gIsian.innerHTML = '';
+            gUraian.innerHTML = '';
+
+            QUESTIONS.forEach((q, idx) => {
+                const isCurrent = idx === state.currentIndex;
+                const isAnswered = state.answers[q.no] && state.answers[q.no].trim() !== '';
+                const isFlagged = !!state.flagged[q.no];
+
+                let colorClass = 'bg-slate-100 text-slate-700 border-slate-200';
+                if (isCurrent) {
+                    colorClass = 'bg-blue-600 text-white border-blue-700 ring-2 ring-blue-300';
+                } else if (isFlagged) {
+                    colorClass = 'bg-amber-400 text-amber-950 border-amber-500';
+                } else if (isAnswered) {
+                    colorClass = 'bg-emerald-500 text-white border-emerald-600';
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = q.no;
+                btn.className = `h-10 rounded-xl font-bold text-xs border transition active:scale-95 ${colorClass}`;
+                btn.onclick = () => {
+                    renderQuestion(idx);
+                    document.getElementById('navDrawerModal').classList.add('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+
+                if (q.type === 'PG') gPG.appendChild(btn);
+                else if (q.type === 'ISIAN') gIsian.appendChild(btn);
+                else gUraian.appendChild(btn);
+            });
+        }
+
+        // 9. KONFIRMASI PENGUMPULAN
+        function openSubmitConfirmModalFromDrawer() {
+            document.getElementById('navDrawerModal').classList.add('hidden');
+            openSubmitConfirmModal();
+        }
+
+        function openSubmitConfirmModal() {
+            const answeredCount = Object.keys(state.answers).filter(k => state.answers[k].trim() !== '').length;
+            const unanswered = QUESTIONS.length - answeredCount;
+            const summaryEl = document.getElementById('submitSummaryText');
+
+            if (unanswered > 0) {
+                summaryEl.innerHTML = `Kamu baru menjawab <strong>${answeredCount} dari 30 soal</strong> (masih ada <strong class="text-red-600">${unanswered} soal kosong</strong>). Apakah kamu yakin ingin mengumpulkan sekarang?`;
+            } else {
+                summaryEl.innerHTML = `Hebat! Semua <strong>30 soal</strong> sudah terisi lengkap. Setelah dikumpulkan, jawaban akan langsung dikirim ke guru dan tidak dapat diubah lagi.`;
+            }
+
+            document.getElementById('submitConfirmModal').classList.remove('hidden');
+        }
+
+        function closeSubmitConfirmModal() {
+            document.getElementById('submitConfirmModal').classList.add('hidden');
+        }
+
+        // 10. MESIN KOREKSI OTOMATIS DI LATAR BELAKANG (BACKGROUND AUTO-GRADING)
+        function evaluateExamInBackground() {
+            let skorPG = 0;
+            let skorIsian = 0;
+            let skorUraian = 0;
+            const rincian = [];
+
+            QUESTIONS.forEach(q => {
+                const rawAns = (state.answers[q.no] || '').trim();
+                const normAns = rawAns.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, " ").replace(/\s+/g, " ").trim();
+
+                if (q.type === 'PG') {
+                    const isCorrect = rawAns.toUpperCase() === q.key;
+                    const pts = isCorrect ? 2 : 0;
+                    skorPG += pts;
+                    rincian.push({
+                        no: q.no,
+                        tipe: 'PG',
+                        jawaban: rawAns || '(Kosong)',
+                        skor: pts,
+                        status: isCorrect ? 'Benar (+2)' : `Salah (Kunci: ${q.key}, +0)`
+                    });
+                } else if (q.type === 'ISIAN') {
+                    let pts = 0;
+                    if (normAns.length > 0) {
+                        const hitMain = q.keywords.some(kw => normAns.includes(kw));
+                        if (hitMain) {
+                            pts = 3;
+                        } else if (q.partialKeywords && q.partialKeywords.some(pkw => normAns.includes(pkw))) {
+                            pts = 2;
+                        }
+                    }
+                    skorIsian += pts;
+                    rincian.push({
+                        no: q.no,
+                        tipe: 'Isian',
+                        jawaban: rawAns || '(Kosong)',
+                        skor: pts,
+                        status: `Skor: ${pts}/3`
+                    });
+                } else if (q.type === 'URAIAN') {
+                    let pts = 0;
+                    if (normAns.length > 0) {
+                        let matchedGroups = 0;
+                        q.rubricGroups.forEach(group => {
+                            if (group.some(kw => normAns.includes(kw))) {
+                                matchedGroups++;
+                            }
+                        });
+                        const ratio = matchedGroups / q.rubricGroups.length;
+                        if (ratio >= 0.8) pts = 8;
+                        else if (ratio >= 0.6) pts = 6;
+                        else if (ratio >= 0.4) pts = 5;
+                        else if (ratio >= 0.2) pts = 3;
+                        else if (normAns.length >= 12) pts = 1;
+                    }
+                    skorUraian += pts;
+                    rincian.push({
+                        no: q.no,
+                        tipe: 'Uraian',
+                        jawaban: rawAns || '(Kosong)',
+                        skor: pts,
+                        status: `Skor: ${pts}/8`
+                    });
+                }
+            });
+
+            const nilaiTotal = skorPG + skorIsian + skorUraian;
+            const nowStr = new Date().toLocaleString('id-ID', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            });
+
+            return {
+                timestamp: nowStr,
+                nama: state.student.name,
+                absen: state.student.number,
+                kelas: state.student.className,
+                skorPG,
+                skorIsian,
+                skorUraian,
+                nilaiTotal,
+                rincian
+            };
+        }
+
+        // 11. SUBMIT UJIAN, KIRIM KE GOOGLE SHEETS & TAMPILKAN HALAMAN PEMBAHASAN SISWA
+        async function submitExam(isAutoTimeout) {
+            if (state.isSubmitted) return;
+            state.isSubmitted = true;
+            clearInterval(state.timerInterval);
+            closeSubmitConfirmModal();
+
+            const evalData = evaluateExamInBackground();
+            state.lastEvaluation = evalData;
+
+            document.getElementById('examScreen').classList.add('hidden');
+            document.getElementById('examHeaderControls').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            document.getElementById('resName').textContent = evalData.nama;
+            document.getElementById('resMeta').textContent = `No. ${evalData.absen} / ${evalData.kelas}`;
+            document.getElementById('resTime').textContent = evalData.timestamp + (isAutoTimeout ? ' (Waktu Habis)' : '');
+
+            renderStudentStudyGuide();
+            renderStudentPGRecap();
+            sendDataToGoogleSheets(evalData);
+        }
+
+        function renderStudentStudyGuide() {
+            const container = document.getElementById('studyGuideContainer');
+            container.innerHTML = '';
+
+            const isianAndUraian = QUESTIONS.filter(q => q.type === 'ISIAN' || q.type === 'URAIAN');
+
+            isianAndUraian.forEach((q, index) => {
+                const studentAns = (state.answers[q.no] || '').trim();
+                const badgeColor = q.type === 'ISIAN' 
+                    ? 'bg-purple-100 text-purple-800' 
+                    : 'bg-amber-100 text-amber-800';
+                const typeLabel = q.type === 'ISIAN' ? 'Isian Singkat' : 'Uraian HOTS';
+
+                const card = document.createElement('div');
+                card.className = `${index > 0 ? 'pt-4' : ''} space-y-2.5`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${badgeColor}">
+                            Nomor ${q.no} • ${typeLabel}
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-relaxed">
+                        ${q.text}
+                    </p>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+                        <p class="font-bold text-slate-500 uppercase text-[10px]">Jawaban Kamu:</p>
+                        <p class="text-slate-700 whitespace-pre-line">${studentAns ? escapeHtml(studentAns) : '<em class="text-slate-400">(Tidak dijawab)</em>'}</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
+                        <p class="font-bold text-emerald-800 uppercase text-[10px] flex items-center">
+                            <i class="fa-solid fa-lightbulb text-emerald-600 mr-1.5"></i> Kunci / Jawaban yang Diharapkan:
+                        </p>
+                        <p class="text-emerald-950 font-medium whitespace-pre-line leading-relaxed">${escapeHtml(q.expectedAnswer)}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderStudentPGRecap() {
+            const container = document.getElementById('pgRecapContainer');
+            container.innerHTML = '';
+
+            QUESTIONS.filter(q => q.type === 'PG').forEach(q => {
+                const ans = state.answers[q.no] || '-';
+                const box = document.createElement('div');
+                box.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2 text-center';
+                box.innerHTML = `
+                    <span class="block text-[10px] text-slate-400 font-semibold">No. ${q.no}</span>
+                    <span class="block font-display font-bold text-sm text-slate-800 mt-0.5">${ans}</span>
+                `;
+                container.appendChild(box);
+            });
+        }
+
+        // 12. PENGIRIMAN KE GOOGLE SHEETS GURU
+        async function sendDataToGoogleSheets(payload) {
+            const statusBox = document.getElementById('sheetSyncStatus');
+
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.trim() === '') {
+                statusBox.className = 'inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+                statusBox.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>Mode Offline: Silakan unduh bukti CSV di bawah untuk diserahkan ke guru.</span>';
+                return;
+            }
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                statusBox.className = 'inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                statusBox.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span>Terkirim otomatis ke Google Sheets Bapak/Ibu Guru!</span>';
+            } catch (err) {
+                statusBox.className = 'inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+                statusBox.innerHTML = '<i class="fa-solid fa-wifi"></i><span>Koneksi terganggu. Gunakan tombol Unduh Bukti Rekap di bawah.</span>';
+            }
+        }
+
+        // 13. FALLBACK UNDUH BACKUP CSV (TANPA MENAMPILKAN SKOR KE SISWA)
+        function downloadStudentCSVBackup() {
+            if (!state.lastEvaluation) return;
+            const d = state.lastEvaluation;
+
+            let csv = 'Waktu,Nama Siswa,No Absen,Kelas,No Soal,Tipe,Jawaban Siswa\n';
+            d.rincian.forEach(item => {
+                const cleanAns = `"${String(item.jawaban).replace(/"/g, '""')}"`;
+                csv += `"${d.timestamp}","${d.nama}","${d.absen}","${d.kelas}",${item.no},"${item.tipe}",${cleanAns}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const safeName = d.nama.replace(/[^a-zA-Z0-9]/g, '_');
+            a.download = `Rekap_SAS_IPAS_${safeName}_Absen_${d.absen}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetExamForNextStudent() {
+            document.getElementById('studentForm').reset();
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 14. AKSES RAHASIA PANEL GURU (KLIK 5X PADA JUDUL SEKOLAH DI HEADER)
+        function setupSecretTeacherTrigger() {
+            const trigger = document.getElementById('secretTeacherTrigger');
+            let clickCount = 0;
+            let clickTimer = null;
+
+            trigger.addEventListener('click', () => {
+                clickCount++;
+                clearTimeout(clickTimer);
+                clickTimer = setTimeout(() => { clickCount = 0; }, 1500);
+
+                if (clickCount >= 5) {
+                    clickCount = 0;
+                    openTeacherGuideModal();
+                }
+            });
+        }
+
+        function openTeacherGuideModal() {
+            const statusText = document.getElementById('scriptUrlStatusText');
+            if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.trim() !== '') {
+                statusText.textContent = `TERHUBUNG: ${GOOGLE_SCRIPT_URL}`;
+                statusText.classList.add('text-emerald-700');
+            } else {
+                statusText.textContent = 'BELUM DIISI (Variabel GOOGLE_SCRIPT_URL masih kosong di dalam kode HTML)';
+                statusText.classList.add('text-amber-700');
+            }
+            document.getElementById('teacherGuideModal').classList.remove('hidden');
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacherGuideModal').classList.add('hidden');
+        }
+
+        function copyAppsScriptCode() {
+            const box = document.getElementById('appsScriptCodeBox');
+            box.select();
+            box.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+
+            const btnText = document.getElementById('copyBtnText');
+            btnText.textContent = 'Tersalin!';
+            setTimeout(() => { btnText.textContent = 'Salin Kode'; }, 2000);
+        }
+
+        // 15. HELPER MODAL ALERT & ESCAPE HTML
+        function showCustomAlert(title, msg) {
+            document.getElementById('alertTitle').textContent = title;
+            document.getElementById('alertMessage').textContent = msg;
+            document.getElementById('customAlertModal').classList.remove('hidden');
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('customAlertModal').classList.add('hidden');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
